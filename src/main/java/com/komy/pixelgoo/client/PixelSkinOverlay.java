@@ -24,7 +24,7 @@ public final class PixelSkinOverlay {
 
     @SubscribeEvent
     public static void afterPlayerRender(RenderPlayerEvent.Post event) {
-        AbstractClientPlayer player = event.getEntity();
+        if (!(event.getEntity() instanceof AbstractClientPlayer player)) return;
         if (player.isSpectator() || player.isInvisible() || !GooManager.isPixelSkin(player)) return;
 
         ResourceLocation skin = player.getSkin().texture();
