@@ -1,6 +1,7 @@
 package com.komy.pixelgoo.client;
 
 import com.komy.pixelgoo.GooManager;
+import com.komy.pixelgoo.ModAttachments;
 import com.komy.pixelgoo.PixelGoo;
 import com.komy.pixelgoo.network.TogglePayload;
 import net.minecraft.client.Minecraft;
@@ -17,15 +18,13 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/**
- * Habilidades que dependem de movimento (o cliente é quem manda na posição do jogador):
- * pulo de gelatina, escalar paredes, impulso e rastro de gosma.
- */
 @EventBusSubscriber(modid = PixelGoo.MOD_ID, value = Dist.CLIENT)
 public final class ClientEvents {
     private static boolean wasOnGround = true;
     private static double lastVy = 0.0;
     private static int dashCooldown = 0;
+    private static int landingEffectTicks = 0;
+    private static boolean lastSqueezed = false;
 
     private ClientEvents() {}
 
@@ -33,22 +32,30 @@ public final class ClientEvents {
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
-        if (player == null) return;
-
-        while (ClientSetup.TOGGLE_KEY.consumeClick()) {
-            PacketDistributor.sendToServer(new TogglePayload());
+        if (player == null) {
+            lastSqueezed = false;
+            return;
         }
+
+        boolean squeezed = player.getData(ModAttachments.GOO_SQUEEZED);
+        if (squeezed != lastSqueezed) {
+            player.refreshDimensions();
+            lastSqueezed = squeezed;
+        }
+
+        while (ClientSetup.TOGGLE_KEY.consumeClick()) PacketDistributor.sendToServer(new TogglePayload(0));
+        while (ClientSetup.PIXEL_SKIN_KEY.consumeClick()) PacketDistributor.sendToServer(new TogglePayload(1));
 
         boolean goo = GooManager.isGoo(player);
         if (dashCooldown > 0) dashCooldown--;
+        if (landingEffectTicks > 0) landingEffectTicks--;
 
         if (!goo) {
-            while (ClientSetup.DASH_KEY.consumeClick()) { /* descarta */ }
+            while (ClientSetup.DASH_KEY.consumeClick()) { }
             wasOnGround = player.onGround();
             return;
         }
 
-        // Impulso: lança a gosma pra frente.
         while (ClientSetup.DASH_KEY.consumeClick()) {
             if (dashCooldown == 0) {
                 Vec3 look = player.getLookAngle();
@@ -60,18 +67,18 @@ public final class ClientEvents {
             }
         }
 
-        // Pulo de gelatina: quica ao cair de altura (segure SHIFT pra não quicar).
         boolean onGround = player.onGround();
         if (!onGround) {
             lastVy = player.getDeltaMovement().y;
         } else if (!wasOnGround && lastVy < -0.6 && !player.isShiftKeyDown() && !player.isInWater()) {
             Vec3 v = player.getDeltaMovement();
             player.setDeltaMovement(v.x, Math.min(0.9, -lastVy * 0.7), v.z);
-            squish(player, 1.0F);
+            landingEffectTicks = 7;
+            squish(player, 0.85F);
+            groundBurst(player);
         }
         wasOnGround = onGround;
 
-        // Escalar paredes: ande contra a parede (W sobe, SHIFT gruda e segura).
         if (player.horizontalCollision && !onGround && !player.isInWater()) {
             boolean forward = mc.options.keyUp.isDown();
             boolean hold = mc.options.keyShift.isDown();
@@ -81,14 +88,23 @@ public final class ClientEvents {
                 player.fallDistance = 0;
             }
         }
+
+        // O modo goo deixa a hitbox compacta; partículas acompanham os pés e o contato com o chão.
+        if (player.onGround() && player.getDeltaMovement().horizontalDistanceSqr() > 0.002) {
+            if (player.getRandom().nextInt(3) == 0) {
+                player.level().addParticle(ParticleTypes.ITEM_SLIME,
+                        player.getX() + (player.getRandom().nextDouble() - 0.5) * 0.42,
+                        player.getY() + 0.04,
+                        player.getZ() + (player.getRandom().nextDouble() - 0.5) * 0.42,
+                        0, 0.03, 0);
+            }
+        }
     }
 
-    /** Rastro de gosminha de qualquer jogador em forma de gosma (inclusive os outros no multiplayer). */
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
         if (!player.level().isClientSide || !GooManager.isGoo(player)) return;
-
         if (player.getDeltaMovement().horizontalDistanceSqr() > 0.003 && player.getRandom().nextInt(4) == 0) {
             player.level().addParticle(ParticleTypes.ITEM_SLIME,
                     player.getX() + (player.getRandom().nextDouble() - 0.5) * 0.4,
@@ -96,6 +112,18 @@ public final class ClientEvents {
                     player.getZ() + (player.getRandom().nextDouble() - 0.5) * 0.4,
                     0, 0, 0);
         }
+    }
+
+    private static void groundBurst(LocalPlayer player) {
+        for (int i = 0; i < 16; i++) {
+            double a = Math.PI * 2 * i / 16.0;
+            double speed = 0.08 + player.getRandom().nextDouble() * 0.12;
+            player.level().addParticle(ParticleTypes.ITEM_SLIME,
+                    player.getX(), player.getY() + 0.06, player.getZ(),
+                    Math.cos(a) * speed, 0.05 + player.getRandom().nextDouble() * 0.08, Math.sin(a) * speed);
+        }
+        player.level().playLocalSound(player.getX(), player.getY(), player.getZ(),
+                SoundEvents.SLIME_BLOCK_FALL, SoundSource.PLAYERS, 0.8F, 1.0F, false);
     }
 
     private static void squish(LocalPlayer player, float pitch) {

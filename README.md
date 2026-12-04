@@ -6,19 +6,20 @@ Mod para Minecraft **1.21.1 NeoForge** (Java 21). Você vira uma gosma feita de 
 | Tecla / comando | O que faz |
 |---|---|
 | **G** (ou `/goo`) | Vira gosma / volta ao normal |
-| **V** | Impulso: lança a gosma pra frente (recarga de ~1,2 s) |
+| **V** | Impulso: lança a gosma pra frente (recarga de ~1,25 s) |
+| **B** (ou `/pixelskin`) | Mantém sua skin normal com pixels texturizados se soltando ao redor |
 | **W contra uma parede** | Escala a parede (**Shift** gruda e segura) |
 | Cair de altura | Quica como gelatina (segure **Shift** pra não quicar) |
 
 As teclas podem ser trocadas em Opções > Controles > Pixel Goo.
 
 ## Habilidades da gosma
-- **Atravessar espaços estreitos:** o corpo fica com 55% do tamanho (~0,33 x 0,99 blocos) e cabe em frestas de 1 bloco.
+- **Passagem pela cerca:** fora da cerca, a gosma mantém tamanho e hitbox normais. Ao se aproximar de uma cerca, a hitbox e a malha se comprimem temporariamente para passar por baixo da travessa inferior e entre os postes; ao sair, recuperam o tamanho normal. Não usa no-clip e continua colidindo com postes e blocos sólidos.
 - **Pulo mais alto** e **sem dano de queda**, com quique.
 - **Escalar paredes**, **impulso** e **rastro de gosminha**.
-- **Recomposição:** regenera 1 coração a cada 3 s; ao desfazer a forma, só volta se houver espaço pro corpo inteiro.
-- **Visual:** corpo de cubinhos com silhueta irregular, ondulação, achatar/esticar ao pular, olhos, e pixels soltos
-  que se desprendem do corpo e voltam. Funciona em multiplayer (o estado é sincronizado).
+- **Recomposição:** regenera meio coração a cada 3 s; ao desfazer a forma, só volta se houver espaço pro corpo inteiro.
+- **Física/efeitos:** quique processado no servidor, squash & stretch visual, partículas de gosma no chão ao aterrissar e malha otimizada que desenha apenas as faces visíveis dos voxels.
+- **Modo skin pixelada:** sua skin vanilla permanece e recebe fragmentos de pixels texturizados que se desprendem ao redor. Os dois modos são separados e sincronizados no multiplayer.
 
 ## Compilar / rodar
 1. Instale Java 21 e abra a pasta no IntelliJ IDEA (ou Eclipse) com suporte a Gradle.
@@ -30,7 +31,7 @@ As teclas podem ser trocadas em Opções > Controles > Pixel Goo.
 ## Limitações conhecidas
 - Em servidor dedicado, escalar parede por mais de ~4 s pode ser barrado pelo anti-fly do vanilla
   (`allow-flight=true` no `server.properties` resolve).
-- Ao virar gosma, nome flutuante e armadura do jogador não aparecem (o modelo é totalmente substituído).
+- Na forma de gosma, nome flutuante e armadura não aparecem porque o modelo humano é substituído. O modo skin pixelada mantém o modelo e a skin vanilla.
 - O estado de gosma não persiste ao sair do mundo (você volta humano ao relogar).
 
 ## Gerar o .jar sem instalar nada (GitHub)

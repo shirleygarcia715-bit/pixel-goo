@@ -14,6 +14,8 @@ public final class ClientSetup {
             "key.pixelgoo.toggle", InputConstants.Type.KEYSYM, InputConstants.KEY_G, "key.categories.pixelgoo");
     public static final KeyMapping DASH_KEY = new KeyMapping(
             "key.pixelgoo.dash", InputConstants.Type.KEYSYM, InputConstants.KEY_V, "key.categories.pixelgoo");
+    public static final KeyMapping PIXEL_SKIN_KEY = new KeyMapping(
+            "key.pixelgoo.pixel_skin", InputConstants.Type.KEYSYM, InputConstants.KEY_B, "key.categories.pixelgoo");
 
     private ClientSetup() {}
 
@@ -21,5 +23,6 @@ public final class ClientSetup {
     public static void registerKeys(RegisterKeyMappingsEvent event) {
         event.register(TOGGLE_KEY);
         event.register(DASH_KEY);
+        event.register(PIXEL_SKIN_KEY);
     }
 }

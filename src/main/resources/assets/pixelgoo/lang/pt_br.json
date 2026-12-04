@@ -1,8 +1,11 @@
 {
   "key.categories.pixelgoo": "Pixel Goo",
-  "key.pixelgoo.toggle": "Virar gosma / voltar",
+  "key.pixelgoo.toggle": "Alternar forma de gosma",
   "key.pixelgoo.dash": "Impulso de gosma",
+  "key.pixelgoo.pixel_skin": "Alternar skin pixelada",
   "message.pixelgoo.on": "Você derreteu em gosma!",
   "message.pixelgoo.off": "Você se recompôs.",
+  "message.pixelgoo.pixel_on": "Sua skin se fragmentou em pixels!",
+  "message.pixelgoo.pixel_off": "Sua skin voltou ao normal.",
   "message.pixelgoo.no_room": "Não tem espaço pra se recompor aqui!"
 }
