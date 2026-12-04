@@ -1,6 +1,7 @@
 package com.komy.pixelgoo.client;
 
 import com.komy.pixelgoo.PixelGoo;
+import com.komy.pixelgoo.ModAttachments;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -97,7 +98,12 @@ public final class GooModel {
         VertexConsumer vc = buffers.getBuffer(RenderType.entityTranslucent(TEXTURE));
 
         pose.pushPose();
-        pose.scale(sxz, sy, sxz);
+        if (player.getData(ModAttachments.GOO_SQUEEZED)) {
+            // Deformação temporária: corpo estreito e baixo para atravessar a abertura.
+            pose.scale(0.25F, 0.36F, 0.25F);
+        } else {
+            pose.scale(sxz, sy, sxz);
+        }
         PoseStack.Pose p = pose.last();
 
         for (Cube c : BODY) {
