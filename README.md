@@ -14,7 +14,7 @@ Mod para Minecraft **1.21.1 NeoForge** (Java 21). Você vira uma gosma feita de 
 As teclas podem ser trocadas em Opções > Controles > Pixel Goo.
 
 ## Habilidades da gosma
-- **Corpo compacto:** a gosma fica com 20% da escala normal. Agora também tenta atravessar cercas, portões, paredes, grades e portas quando há espaço livre do outro lado; blocos sólidos continuam bloqueando.
+- **Corpo compacto:** a gosma fica com 20% da escala normal e usa dimensões físicas compactas para caber no vão entre os postes da cerca. A gosma não atravessa os postes nem blocos sólidos.
 - **Pulo mais alto** e **sem dano de queda**, com quique.
 - **Escalar paredes**, **impulso** e **rastro de gosminha**.
 - **Recomposição:** regenera meio coração a cada 3 s; ao desfazer a forma, só volta se houver espaço pro corpo inteiro.
