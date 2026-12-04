@@ -10,6 +10,8 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.core.BlockPos;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -78,6 +80,14 @@ public final class GooModel {
 
     private GooModel() {}
 
+    private static boolean nearFence(Player player) {
+        BlockPos base = player.blockPosition();
+        for (int dx = -1; dx <= 1; dx++) for (int dy = 0; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++) {
+            if (player.level().getBlockState(base.offset(dx, dy, dz)).is(BlockTags.FENCES)) return true;
+        }
+        return false;
+    }
+
     private static float sq(float v) { return v * v; }
     private static int key(int i, int j, int k) { return ((i + 8) << 16) | ((j + 8) << 8) | (k + 8); }
     private static float texelU(int tx) { return (tx + 0.5F) / 16.0F; }
@@ -98,18 +108,23 @@ public final class GooModel {
         VertexConsumer vc = buffers.getBuffer(RenderType.entityTranslucent(TEXTURE));
 
         pose.pushPose();
-        if (player.getData(ModAttachments.GOO_SQUEEZED)) {
-            // Deformação temporária: corpo estreito e baixo para atravessar a abertura.
-            pose.scale(0.25F, 0.36F, 0.25F);
-        } else {
-            pose.scale(sxz, sy, sxz);
-        }
+        boolean fenceNearby = nearFence(player);
+        float squeeze = fenceNearby ? 0.38F : 0.58F;
+        float bodyXz = squeeze * sxz;
+        float bodyY = fenceNearby ? Math.max(0.92F, sy) : sy * 1.45F;
+        pose.scale(bodyXz, bodyY, bodyXz);
         PoseStack.Pose p = pose.last();
 
         for (Cube c : BODY) {
             float ox = Mth.sin(t * 0.17F + c.phase) * wobble;
             float oy = Mth.sin(t * 0.23F + c.phase * 1.7F) * wobble;
             float oz = Mth.cos(t * 0.19F + c.phase * 0.6F) * wobble;
+            float falling = Mth.clamp((float) -vel.y * 0.22F, 0.0F, 0.32F);
+            float radial = Mth.clamp((float) Math.sqrt(c.x * c.x + c.z * c.z), 0.0F, 0.5F);
+            float breakAway = falling * (0.35F + radial);
+            ox += Mth.cos(c.phase) * breakAway;
+            oy -= falling * (0.12F + c.y * 0.3F);
+            oz += Mth.sin(c.phase) * breakAway;
             cube(vc, p, c.x + ox, c.y + oy, c.z + oz, c.size / 2, c.u, c.v, light, overlay, c.faceMask);
         }
 

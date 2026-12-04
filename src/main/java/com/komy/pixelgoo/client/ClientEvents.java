@@ -104,12 +104,23 @@ public final class ClientEvents {
     }
 
     private static void groundBurst(LocalPlayer player) {
-        for (int i = 0; i < 16; i++) {
-            double a = Math.PI * 2 * i / 16.0;
-            double speed = 0.08 + player.getRandom().nextDouble() * 0.12;
+        for (int i = 0; i < 30; i++) {
+            double a = Math.PI * 2 * i / 30.0;
+            double speed = 0.06 + player.getRandom().nextDouble() * 0.22;
+            double lift = 0.04 + player.getRandom().nextDouble() * 0.18;
             player.level().addParticle(ParticleTypes.ITEM_SLIME,
-                    player.getX(), player.getY() + 0.06, player.getZ(),
-                    Math.cos(a) * speed, 0.05 + player.getRandom().nextDouble() * 0.08, Math.sin(a) * speed);
+                    player.getX() + (player.getRandom().nextDouble() - 0.5) * 0.18,
+                    player.getY() + 0.06 + player.getRandom().nextDouble() * 0.12,
+                    player.getZ() + (player.getRandom().nextDouble() - 0.5) * 0.18,
+                    Math.cos(a) * speed, lift, Math.sin(a) * speed);
+        }
+        for (int i = 0; i < 10; i++) {
+            player.level().addParticle(ParticleTypes.CRIT,
+                    player.getX() + (player.getRandom().nextDouble() - 0.5) * 0.5,
+                    player.getY() + 0.08,
+                    player.getZ() + (player.getRandom().nextDouble() - 0.5) * 0.5,
+                    (player.getRandom().nextDouble() - 0.5) * 0.12, 0.08,
+                    (player.getRandom().nextDouble() - 0.5) * 0.12);
         }
         player.level().playLocalSound(player.getX(), player.getY(), player.getZ(),
                 SoundEvents.SLIME_BLOCK_FALL, SoundSource.PLAYERS, 0.8F, 1.0F, false);

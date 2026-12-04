@@ -4,6 +4,8 @@ import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.entity.EntityDimensions;
+import net.neoforged.neoforge.event.entity.EntityEvent;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -28,6 +30,14 @@ public final class GooEvents {
     private static final Map<UUID, Boolean> PRE_TICK_ON_GROUND = new HashMap<>();
 
     private GooEvents() {}
+
+    /** Stable narrow collision body while in Goo form; dimensions are never changed every tick. */
+    @SubscribeEvent
+    public static void onEntitySize(EntityEvent.Size event) {
+        if (event.getEntity() instanceof Player player && GooManager.isGoo(player)) {
+            event.setNewSize(EntityDimensions.scalable(0.24F, 1.8F), false);
+        }
+    }
 
     @SubscribeEvent
     public static void onPlayerTickPre(PlayerTickEvent.Pre event) {

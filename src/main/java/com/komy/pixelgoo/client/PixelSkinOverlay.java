@@ -35,19 +35,29 @@ public final class PixelSkinOverlay {
         float tick = player.tickCount + event.getPartialTick();
         Random random = new Random(player.getUUID().getLeastSignificantBits());
 
-        // Pixels orbit outward from head, torso, arms and legs; stable seed avoids visual flicker.
-        for (int i = 0; i < 64; i++) {
+        var velocity = player.getDeltaMovement();
+        float fall = Mth.clamp((float) -velocity.y * 0.24F, 0.0F, 0.38F);
+        float squash = 1.0F + Mth.clamp((float) velocity.y * 0.35F, -0.18F, 0.22F);
+        pose.pushPose();
+        pose.translate(0.0F, 1.0F - squash, 0.0F);
+        pose.scale(1.0F - (squash - 1.0F) * 0.35F, squash, 1.0F - (squash - 1.0F) * 0.35F);
+        p = pose.last();
+        // More coherent pixel shell; some cubes shed outward while falling.
+        for (int i = 0; i < 112; i++) {
             float a = random.nextFloat() * (float) (Math.PI * 2.0);
-            float y = 0.15F + random.nextFloat() * 1.55F;
-            float radius = 0.28F + random.nextFloat() * 0.34F;
-            float bob = Mth.sin(tick * 0.08F + i * 0.7F) * 0.035F;
-            float x = Mth.cos(a) * radius + Mth.sin(tick * 0.035F + i) * 0.025F;
-            float z = Mth.sin(a) * radius + bob;
-            float size = 0.018F + random.nextFloat() * 0.035F;
+            float y = 0.12F + random.nextFloat() * 1.62F;
+            float radius = 0.18F + random.nextFloat() * (i % 5 == 0 ? 0.42F : 0.22F);
+            float bob = Mth.sin(tick * 0.08F + i * 0.7F) * 0.025F;
+            float shed = fall * (i % 4 == 0 ? 1.0F : 0.25F);
+            float x = Mth.cos(a) * radius + Mth.sin(tick * 0.035F + i) * 0.025F + Mth.cos(a) * shed;
+            float z = Mth.sin(a) * radius + bob + Mth.sin(a) * shed;
+            y -= shed * (0.3F + random.nextFloat() * 0.8F);
+            float size = 0.014F + random.nextFloat() * (i % 8 == 0 ? 0.045F : 0.027F);
             float u = (random.nextInt(64) + 0.5F) / 64.0F;
             float v = (random.nextInt(64) + 0.5F) / 64.0F;
-            drawCube(vc, p, x, y, z, size, u, v, 0xBFFFFFFF);
+            drawCube(vc, p, x, y, z, size, u, v, 0xDFFFFFFF);
         }
+        pose.popPose();
     }
 
     private static void drawCube(VertexConsumer vc, PoseStack.Pose p, float x, float y, float z,
