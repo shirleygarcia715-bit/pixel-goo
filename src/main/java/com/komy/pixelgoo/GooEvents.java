@@ -3,17 +3,12 @@ package com.komy.pixelgoo;
 import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.util.Mth;
-import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.EntityDimensions;
-import net.neoforged.neoforge.event.entity.EntityEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -39,11 +34,7 @@ public final class GooEvents {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         GooManager.applyModifiers(player);
         UUID id = player.getUUID();
-        if (!GooManager.isGoo(player)) {
-            setSqueezed(player, false);
-            return;
-        }
-        updateFenceSqueeze(player);
+        if (!GooManager.isGoo(player)) return;
         PRE_TICK_VELOCITY_Y.put(id, player.getDeltaMovement().y);
         PRE_TICK_ON_GROUND.put(id, player.onGround());
 
@@ -80,39 +71,6 @@ public final class GooEvents {
         if (player.tickCount % 60 == 0 && player.getHealth() < player.getMaxHealth()) {
             player.heal(1.0F);
         }
-    }
-
-    /**
-     * Dimensões normais fora da cerca. Durante a passagem, a gosma se achata
-     * temporariamente para caber sob a travessa inferior e entre os postes.
-     * Não desativa colisão: blocos e os próprios postes continuam sólidos.
-     */
-    @SubscribeEvent
-    public static void onEntitySize(EntityEvent.Size event) {
-        if (!(event.getEntity() instanceof Player player) || !GooManager.isGoo(player)) return;
-        boolean squeezed = player.getData(ModAttachments.GOO_SQUEEZED);
-        event.setNewSize(EntityDimensions.scalable(squeezed ? 0.18F : 0.6F, squeezed ? 0.30F : 1.8F));
-    }
-
-    private static void updateFenceSqueeze(ServerPlayer player) {
-        double x = player.getX(), y = player.getY(), z = player.getZ();
-        int minX = Mth.floor(x - 1.1), maxX = Mth.floor(x + 1.1);
-        int minY = Mth.floor(y - 0.1), maxY = Mth.floor(y + 1.7);
-        int minZ = Mth.floor(z - 1.1), maxZ = Mth.floor(z + 1.1);
-        boolean nearFence = false;
-        for (BlockPos pos : BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
-            if (player.level().getBlockState(pos).getBlock() instanceof FenceBlock) {
-                nearFence = true;
-                break;
-            }
-        }
-        setSqueezed(player, nearFence);
-    }
-
-    private static void setSqueezed(ServerPlayer player, boolean squeezed) {
-        if (player.getData(ModAttachments.GOO_SQUEEZED) == squeezed) return;
-        player.setData(ModAttachments.GOO_SQUEEZED, squeezed);
-        player.refreshDimensions();
     }
 
     /** Corpo gelatinoso: não leva dano de queda. */
