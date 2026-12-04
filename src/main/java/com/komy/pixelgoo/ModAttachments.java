@@ -15,6 +15,10 @@ public final class ModAttachments {
             ATTACHMENT_TYPES.register("goo_form", () ->
                     AttachmentType.builder(() -> false).sync(ByteBufCodecs.BOOL).build());
 
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> GOO_SQUEEZED =
+            ATTACHMENT_TYPES.register("goo_squeezed", () ->
+                    AttachmentType.builder(() -> false).sync(ByteBufCodecs.BOOL).build());
+
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> PIXEL_SKIN_FORM =
             ATTACHMENT_TYPES.register("pixel_skin_form", () ->
                     AttachmentType.builder(() -> false).sync(ByteBufCodecs.BOOL).build());
