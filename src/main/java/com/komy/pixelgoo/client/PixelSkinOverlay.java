@@ -7,7 +7,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -24,7 +24,7 @@ public final class PixelSkinOverlay {
 
     @SubscribeEvent
     public static void afterPlayerRender(RenderPlayerEvent.Post event) {
-        Player player = event.getEntity();
+        AbstractClientPlayer player = event.getEntity();
         if (player.isSpectator() || player.isInvisible() || !GooManager.isPixelSkin(player)) return;
 
         ResourceLocation skin = player.getSkin().texture();
@@ -37,7 +37,7 @@ public final class PixelSkinOverlay {
 
         // Pixels orbit outward from head, torso, arms and legs; stable seed avoids visual flicker.
         for (int i = 0; i < 64; i++) {
-            float a = random.nextFloat() * Mth.TWO_PI;
+            float a = random.nextFloat() * (float) (Math.PI * 2.0);
             float y = 0.15F + random.nextFloat() * 1.55F;
             float radius = 0.28F + random.nextFloat() * 0.34F;
             float bob = Mth.sin(tick * 0.08F + i * 0.7F) * 0.035F;
@@ -73,7 +73,7 @@ public final class PixelSkinOverlay {
 
     private static void vertex(VertexConsumer vc, PoseStack.Pose p,float x,float y,float z,
                                float nx,float ny,float nz,float u,float v,int color) {
-        vc.addVertex(p,x,y,z).setColor(color).setUv(u,v).setOverlay(0)
+        vc.addVertex(p,x,y,z).setColor(255,255,255,(color >>> 24) & 255).setUv(u,v).setOverlay(0)
                 .setLight(0xF000F0).setNormal(p,nx,ny,nz);
     }
 }
