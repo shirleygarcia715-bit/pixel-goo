@@ -20,9 +20,7 @@ import java.util.Map;
 import java.util.UUID;
 
 public final class GooManager {
-    private static final ResourceLocation SCALE_ID = ResourceLocation.fromNamespaceAndPath(PixelGoo.MOD_ID, "goo_scale");
     private static final ResourceLocation JUMP_ID = ResourceLocation.fromNamespaceAndPath(PixelGoo.MOD_ID, "goo_jump");
-    private static final double SCALE_AMOUNT = -0.80; // hitbox muito estreita para vãos entre partes de blocos
     private static final double JUMP_AMOUNT = 0.35;
     private static final Map<UUID, Long> LAST_TOGGLE = new HashMap<>();
 
@@ -76,6 +74,7 @@ public final class GooManager {
         }
         player.setData(ModAttachments.GOO_FORM, goo);
         applyModifiers(player);
+        player.refreshDimensions();
         player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.SLIME_SQUISH,
                 SoundSource.PLAYERS, 1.0F, goo ? 0.8F : 1.3F);
         player.serverLevel().sendParticles(ParticleTypes.ITEM_SLIME,
@@ -85,7 +84,10 @@ public final class GooManager {
 
     public static void applyModifiers(Player player) {
         boolean goo = isGoo(player);
-        sync(player, Attributes.SCALE, SCALE_ID, SCALE_AMOUNT, goo);
+        AttributeInstance scale = player.getAttribute(Attributes.SCALE);
+        if (scale != null && scale.hasModifier(ResourceLocation.fromNamespaceAndPath(PixelGoo.MOD_ID, "goo_scale"))) {
+            scale.removeModifier(ResourceLocation.fromNamespaceAndPath(PixelGoo.MOD_ID, "goo_scale"));
+        }
         sync(player, Attributes.JUMP_STRENGTH, JUMP_ID, JUMP_AMOUNT, goo);
     }
 
