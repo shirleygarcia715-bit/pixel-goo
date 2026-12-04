@@ -22,7 +22,7 @@ import java.util.UUID;
 public final class GooManager {
     private static final ResourceLocation SCALE_ID = ResourceLocation.fromNamespaceAndPath(PixelGoo.MOD_ID, "goo_scale");
     private static final ResourceLocation JUMP_ID = ResourceLocation.fromNamespaceAndPath(PixelGoo.MOD_ID, "goo_jump");
-    private static final double SCALE_AMOUNT = -0.45;
+    private static final double SCALE_AMOUNT = -0.70; // corpo compacto para atravessar vãos estreitos
     private static final double JUMP_AMOUNT = 0.35;
     private static final Map<UUID, Long> LAST_TOGGLE = new HashMap<>();
 
