@@ -14,6 +14,8 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.core.BlockPos;
+import net.minecraft.tags.BlockTags;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -28,6 +30,27 @@ public final class GooManager {
 
     public static boolean isGoo(Player player) { return player.getData(ModAttachments.GOO_FORM); }
     public static boolean isPixelSkin(Player player) { return player.getData(ModAttachments.PIXEL_SKIN_FORM); }
+    public static boolean isSqueezed(Player player) { return player.getData(ModAttachments.GOO_SQUEEZED); }
+
+    /** Squeeze only when the player is crouching, grounded, and adjacent to a fence. */
+    public static void updateSqueeze(ServerPlayer player) {
+        boolean shouldSqueeze = isGoo(player) && player.isCrouching() && player.onGround() && nearFence(player);
+        if (shouldSqueeze == isSqueezed(player)) return;
+        player.setData(ModAttachments.GOO_SQUEEZED, shouldSqueeze);
+        player.refreshDimensions();
+    }
+
+    private static boolean nearFence(Player player) {
+        BlockPos base = player.blockPosition();
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dy = 0; dy <= 1; dy++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    if ((dx != 0 || dz != 0) && player.level().getBlockState(base.offset(dx, dy, dz)).is(BlockTags.FENCES)) return true;
+                }
+            }
+        }
+        return false;
+    }
 
     public static void toggle(ServerPlayer player) { toggle(player, 0); }
 
@@ -73,6 +96,7 @@ public final class GooManager {
             }
         }
         player.setData(ModAttachments.GOO_FORM, goo);
+        if (!goo && isSqueezed(player)) player.setData(ModAttachments.GOO_SQUEEZED, false);
         applyModifiers(player);
         player.refreshDimensions();
         player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.SLIME_SQUISH,
