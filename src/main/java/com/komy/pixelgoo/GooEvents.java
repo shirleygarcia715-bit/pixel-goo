@@ -25,7 +25,7 @@ public final class GooEvents {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         GooManager.applyModifiers(player);
 
-        // Recomposição lenta: a gosma se regenera sozinha (1 coração a cada 3 s).
+        // Regeneração lenta: 1 ponto de vida (meio coração) a cada 3 segundos.
         if (GooManager.isGoo(player) && player.tickCount % 60 == 0 && player.getHealth() < player.getMaxHealth()) {
             player.heal(1.0F);
         }
@@ -36,9 +36,11 @@ public final class GooEvents {
     public static void onFall(LivingFallEvent event) {
         if (event.getEntity() instanceof ServerPlayer player && GooManager.isGoo(player)) {
             event.setDamageMultiplier(0.0F);
-            if (event.getDistance() > 2.5F) {
-                player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.SLIME_SQUISH,
+            if (event.getDistance() > 2.0F) {
+                player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.SLIME_BLOCK_FALL,
                         SoundSource.PLAYERS, 0.8F, 1.0F);
+                player.serverLevel().sendParticles(ParticleTypes.ITEM_SLIME,
+                        player.getX(), player.getY() + 0.05, player.getZ(), 18, 0.35, 0.05, 0.35, 0.12);
             }
         }
     }
@@ -62,7 +64,11 @@ public final class GooEvents {
     public static void onCommands(RegisterCommandsEvent event) {
         CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
         dispatcher.register(Commands.literal("goo").executes(ctx -> {
-            GooManager.toggle(ctx.getSource().getPlayerOrException());
+            GooManager.toggle(ctx.getSource().getPlayerOrException(), 0);
+            return 1;
+        }));
+        dispatcher.register(Commands.literal("pixelskin").executes(ctx -> {
+            GooManager.toggle(ctx.getSource().getPlayerOrException(), 1);
             return 1;
         }));
     }
