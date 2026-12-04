@@ -14,11 +14,11 @@ Mod para Minecraft **1.21.1 NeoForge** (Java 21). Você vira uma gosma feita de 
 As teclas podem ser trocadas em Opções > Controles > Pixel Goo.
 
 ## Habilidades da gosma
-- **Corpo compacto:** a gosma fica com 20% da escala normal para caber em vãos e espaços estreitos quando a colisão do bloco realmente deixa passagem.
+- **Corpo compacto:** a gosma fica com 20% da escala normal. Agora também tenta atravessar cercas, portões, paredes, grades e portas quando há espaço livre do outro lado; blocos sólidos continuam bloqueando.
 - **Pulo mais alto** e **sem dano de queda**, com quique.
 - **Escalar paredes**, **impulso** e **rastro de gosminha**.
 - **Recomposição:** regenera meio coração a cada 3 s; ao desfazer a forma, só volta se houver espaço pro corpo inteiro.
-- **Física/efeitos:** squash & stretch na queda e no salto, quique, partículas de gosma no chão ao aterrissar e malha otimizada que desenha apenas as faces visíveis dos voxels.
+- **Física/efeitos:** quique processado no servidor, squash & stretch visual, partículas de gosma no chão ao aterrissar e malha otimizada que desenha apenas as faces visíveis dos voxels.
 - **Modo skin pixelada:** sua skin vanilla permanece e recebe fragmentos de pixels texturizados que se desprendem ao redor. Os dois modos são separados e sincronizados no multiplayer.
 
 ## Compilar / rodar
