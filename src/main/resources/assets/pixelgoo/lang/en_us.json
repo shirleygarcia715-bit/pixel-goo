@@ -2,7 +2,10 @@
   "key.categories.pixelgoo": "Pixel Goo",
   "key.pixelgoo.toggle": "Toggle goo form",
   "key.pixelgoo.dash": "Goo dash",
+  "key.pixelgoo.pixel_skin": "Toggle pixel skin",
   "message.pixelgoo.on": "You melted into goo!",
   "message.pixelgoo.off": "You pulled yourself back together.",
+  "message.pixelgoo.pixel_on": "Your skin fragmented into pixels!",
+  "message.pixelgoo.pixel_off": "Your skin returned to normal.",
   "message.pixelgoo.no_room": "Not enough room to recompose here!"
 }
