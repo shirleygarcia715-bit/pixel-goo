@@ -31,11 +31,11 @@ public final class GooEvents {
 
     private GooEvents() {}
 
-    /** Stable narrow collision body while in Goo form; dimensions are never changed every tick. */
+    /** Only use a compact collision box during an intentional, grounded fence squeeze. */
     @SubscribeEvent
     public static void onEntitySize(EntityEvent.Size event) {
-        if (event.getEntity() instanceof Player player && GooManager.isGoo(player)) {
-            event.setNewSize(EntityDimensions.scalable(0.24F, 1.8F));
+        if (event.getEntity() instanceof Player player && GooManager.isSqueezed(player)) {
+            event.setNewSize(EntityDimensions.scalable(0.24F, 1.4F));
         }
     }
 
@@ -43,6 +43,7 @@ public final class GooEvents {
     public static void onPlayerTickPre(PlayerTickEvent.Pre event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         GooManager.applyModifiers(player);
+        GooManager.updateSqueeze(player);
         UUID id = player.getUUID();
         if (!GooManager.isGoo(player)) return;
         PRE_TICK_VELOCITY_Y.put(id, player.getDeltaMovement().y);
