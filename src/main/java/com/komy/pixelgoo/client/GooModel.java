@@ -25,7 +25,7 @@ public final class GooModel {
     private static final ResourceLocation TEXTURE =
             ResourceLocation.fromNamespaceAndPath(PixelGoo.MOD_ID, "textures/entity/goo.png");
 
-    private record Cube(float x, float y, float z, float size, float u, float v, float phase) {}
+    private record Cube(float x, float y, float z, float size, float u, float v, float phase, int faceMask) {}
     private record Floater(float dx, float dy, float dz, float phase, float u, float v) {}
 
     private static final List<Cube> BODY = new ArrayList<>();
@@ -53,13 +53,14 @@ public final class GooModel {
             for (int j = 0; j <= 8; j++) {
                 for (int k = -5; k <= 5; k++) {
                     if (!filled.contains(key(i, j, k))) continue;
-                    boolean shell = false;
-                    for (int[] d : dirs) {
-                        if (!filled.contains(key(i + d[0], j + d[1], k + d[2]))) { shell = true; break; }
+                    int faceMask = 0;
+                    for (int d = 0; d < dirs.length; d++) {
+                        int[] dir = dirs[d];
+                        if (!filled.contains(key(i + dir[0], j + dir[1], k + dir[2]))) faceMask |= 1 << d;
                     }
-                    if (!shell) continue;
+                    if (faceMask == 0) continue;
                     BODY.add(new Cube(i * CELL, j * CELL, k * CELL, CELL * 0.96F,
-                            texelU(rng.nextInt(15)), texelV(rng.nextInt(16)), rng.nextFloat() * 6.2832F));
+                            texelU(rng.nextInt(15)), texelV(rng.nextInt(16)), rng.nextFloat() * 6.2832F, faceMask));
                 }
             }
         }
@@ -103,7 +104,7 @@ public final class GooModel {
             float ox = Mth.sin(t * 0.17F + c.phase) * wobble;
             float oy = Mth.sin(t * 0.23F + c.phase * 1.7F) * wobble;
             float oz = Mth.cos(t * 0.19F + c.phase * 0.6F) * wobble;
-            cube(vc, p, c.x + ox, c.y + oy, c.z + oz, c.size / 2, c.u, c.v, light, overlay);
+            cube(vc, p, c.x + ox, c.y + oy, c.z + oz, c.size / 2, c.u, c.v, light, overlay, c.faceMask);
         }
 
         // Pixels que se desprendem (cycle alto) e voltam pra superfície (cycle baixo).
@@ -134,13 +135,19 @@ public final class GooModel {
 
     private static void cube(VertexConsumer vc, PoseStack.Pose pose, float cx, float cy, float cz, float h,
                              float u, float v, int light, int overlay) {
+        cube(vc, pose, cx, cy, cz, h, u, v, light, overlay, 63);
+    }
+
+    /** Draws only exposed voxel faces; removes the thousands of hidden interior faces. */
+    private static void cube(VertexConsumer vc, PoseStack.Pose pose, float cx, float cy, float cz, float h,
+                             float u, float v, int light, int overlay, int mask) {
         float x0 = cx - h, x1 = cx + h, y0 = cy - h, y1 = cy + h, z0 = cz - h, z1 = cz + h;
-        quad(vc, pose, x0, y1, z0, x0, y1, z1, x1, y1, z1, x1, y1, z0, 0, 1, 0, u, v, light, overlay);   // topo
-        quad(vc, pose, x0, y0, z1, x0, y0, z0, x1, y0, z0, x1, y0, z1, 0, -1, 0, u, v, light, overlay);  // base
-        quad(vc, pose, x1, y0, z0, x0, y0, z0, x0, y1, z0, x1, y1, z0, 0, 0, -1, u, v, light, overlay);  // norte
-        quad(vc, pose, x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1, 0, 0, 1, u, v, light, overlay);   // sul
-        quad(vc, pose, x0, y0, z0, x0, y0, z1, x0, y1, z1, x0, y1, z0, -1, 0, 0, u, v, light, overlay);  // oeste
-        quad(vc, pose, x1, y0, z1, x1, y0, z0, x1, y1, z0, x1, y1, z1, 1, 0, 0, u, v, light, overlay);   // leste
+        if ((mask & (1 << 2)) != 0) quad(vc, pose, x0,y1,z0, x0,y1,z1, x1,y1,z1, x1,y1,z0, 0,1,0,u,v,light,overlay);
+        if ((mask & (1 << 3)) != 0) quad(vc, pose, x0,y0,z1, x0,y0,z0, x1,y0,z0, x1,y0,z1, 0,-1,0,u,v,light,overlay);
+        if ((mask & (1 << 5)) != 0) quad(vc, pose, x1,y0,z0, x0,y0,z0, x0,y1,z0, x1,y1,z0, 0,0,-1,u,v,light,overlay);
+        if ((mask & (1 << 4)) != 0) quad(vc, pose, x0,y0,z1, x1,y0,z1, x1,y1,z1, x0,y1,z1, 0,0,1,u,v,light,overlay);
+        if ((mask & (1 << 1)) != 0) quad(vc, pose, x0,y0,z0, x0,y0,z1, x0,y1,z1, x0,y1,z0, -1,0,0,u,v,light,overlay);
+        if ((mask & (1 << 0)) != 0) quad(vc, pose, x1,y0,z1, x1,y0,z0, x1,y1,z0, x1,y1,z1, 1,0,0,u,v,light,overlay);
     }
 
     private static void quad(VertexConsumer vc, PoseStack.Pose pose,
