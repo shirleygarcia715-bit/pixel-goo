@@ -18,8 +18,6 @@ public final class ModNetwork {
     }
 
     private static void handleToggle(TogglePayload payload, IPayloadContext context) {
-        if (context.player() instanceof ServerPlayer player) {
-            GooManager.toggle(player);
-        }
+        if (context.player() instanceof ServerPlayer player) GooManager.toggle(player, payload.form());
     }
 }
