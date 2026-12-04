@@ -2,6 +2,7 @@ package com.komy.pixelgoo.client;
 
 import com.komy.pixelgoo.PixelGoo;
 import com.komy.pixelgoo.ModAttachments;
+import com.komy.pixelgoo.GooManager;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -80,13 +81,6 @@ public final class GooModel {
 
     private GooModel() {}
 
-    private static boolean nearFence(Player player) {
-        BlockPos base = player.blockPosition();
-        for (int dx = -1; dx <= 1; dx++) for (int dy = 0; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++) {
-            if (player.level().getBlockState(base.offset(dx, dy, dz)).is(BlockTags.FENCES)) return true;
-        }
-        return false;
-    }
 
     private static float sq(float v) { return v * v; }
     private static int key(int i, int j, int k) { return ((i + 8) << 16) | ((j + 8) << 8) | (k + 8); }
@@ -108,10 +102,10 @@ public final class GooModel {
         VertexConsumer vc = buffers.getBuffer(RenderType.entityTranslucent(TEXTURE));
 
         pose.pushPose();
-        boolean fenceNearby = nearFence(player);
-        float squeeze = fenceNearby ? 0.38F : 0.58F;
-        float bodyXz = squeeze * sxz;
-        float bodyY = fenceNearby ? Math.max(0.92F, sy) : sy * 1.45F;
+        boolean squeezed = GooManager.isSqueezed(player);
+        // The Goo visibly compresses into a narrow, elongated jelly shape while squeezing.
+        float bodyXz = (squeezed ? 0.22F : 0.58F) * sxz;
+        float bodyY = squeezed ? 1.08F : sy * 1.45F;
         pose.scale(bodyXz, bodyY, bodyXz);
         PoseStack.Pose p = pose.last();
 
