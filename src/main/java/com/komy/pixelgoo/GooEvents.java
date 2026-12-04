@@ -35,7 +35,7 @@ public final class GooEvents {
     @SubscribeEvent
     public static void onEntitySize(EntityEvent.Size event) {
         if (event.getEntity() instanceof Player player && GooManager.isGoo(player)) {
-            event.setNewSize(EntityDimensions.scalable(0.24F, 1.8F), false);
+            event.setNewSize(EntityDimensions.scalable(0.24F, 1.8F));
         }
     }
 
