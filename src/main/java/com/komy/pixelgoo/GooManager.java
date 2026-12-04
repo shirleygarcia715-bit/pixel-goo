@@ -46,7 +46,14 @@ public final class GooManager {
 
     public static void setPixelSkin(ServerPlayer player, boolean enabled) {
         if (enabled == isPixelSkin(player)) return;
-        if (enabled && isGoo(player)) setGoo(player, false);
+        if (enabled && isGoo(player)) {
+            AABB full = EntityDimensions.scalable(0.6F, 1.8F).makeBoundingBox(player.position());
+            if (!player.level().noCollision(player, full)) {
+                player.displayClientMessage(Component.translatable("message.pixelgoo.no_room"), true);
+                return;
+            }
+            setGoo(player, false);
+        }
         player.setData(ModAttachments.PIXEL_SKIN_FORM, enabled);
         player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.SLIME_SQUISH,
                 SoundSource.PLAYERS, 0.7F, enabled ? 1.5F : 1.1F);
