@@ -1,6 +1,7 @@
 package com.komy.pixelgoo.client;
 
 import com.komy.pixelgoo.GooManager;
+import com.komy.pixelgoo.ModAttachments;
 import com.komy.pixelgoo.PixelGoo;
 import com.komy.pixelgoo.network.TogglePayload;
 import net.minecraft.client.Minecraft;
@@ -23,6 +24,7 @@ public final class ClientEvents {
     private static double lastVy = 0.0;
     private static int dashCooldown = 0;
     private static int landingEffectTicks = 0;
+    private static boolean lastSqueezed = false;
 
     private ClientEvents() {}
 
@@ -30,7 +32,16 @@ public final class ClientEvents {
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
-        if (player == null) return;
+        if (player == null) {
+            lastSqueezed = false;
+            return;
+        }
+
+        boolean squeezed = player.getData(ModAttachments.GOO_SQUEEZED);
+        if (squeezed != lastSqueezed) {
+            player.refreshDimensions();
+            lastSqueezed = squeezed;
+        }
 
         while (ClientSetup.TOGGLE_KEY.consumeClick()) PacketDistributor.sendToServer(new TogglePayload(0));
         while (ClientSetup.PIXEL_SKIN_KEY.consumeClick()) PacketDistributor.sendToServer(new TogglePayload(1));
